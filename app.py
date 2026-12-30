@@ -330,6 +330,10 @@ def reports():
     ).fetchall()
     conn.close()
 
+    if not food_items:
+        seed_demo_products(session["user_id"])
+        return redirect(url_for("reports"))
+
     today_date = date.today()
     status_order = ["Fresh", "Near Expiry", "Expired"]
     counts = {status: 0 for status in status_order}
@@ -443,9 +447,8 @@ def dashboard():
     ).fetchall()
     conn.close()
 
-    # Accounts created before demo products existed: load them once.
-    if not food_items and not session.get("demo_seeded"):
-        session["demo_seeded"] = True
+    # Empty inventory: load demo products so the app always shows data.
+    if not food_items:
         seed_demo_products(session["user_id"])
         return redirect(url_for("dashboard"))
 
