@@ -157,7 +157,7 @@ main>*:nth-child(6){animation-delay:.2s}
           <td>{{ item[0] }}</td>
           <td>
             <div class="food-cell">
-            <img class="food-pic" src="{{ item[7] }}" alt="{{ item[1] }}" loading="lazy">
+            <img class="food-pic" src="{{ item[7] }}?v=2" alt="{{ item[1] }}" loading="lazy">
             <div>
             <span class="food-name">{{ item[1] }}</span>
             <div class="bar"><i style="width:{{ [[item[6],0]|max,30]|min * 100 // 30 }}%;background:{% if item[4] == 'Fresh' %}var(--fresh){% elif item[4] == 'Near Expiry' %}var(--near){% else %}var(--expired){% endif %}"></i></div>

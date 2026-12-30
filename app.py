@@ -166,6 +166,13 @@ def inject_csrf_token():
     return {"csrf_token": csrf_token}
 
 
+@app.after_request
+def no_stale_pages(response):
+    if response.mimetype == "text/html":
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.before_request
 def check_csrf():
     if request.method == "POST":
@@ -339,13 +346,13 @@ def reports():
         quantities[status] += item[2]
         if days_left < 0:
             timeline[0][1] += 1
-            expired_items.append((item[1], item[2], -days_left))
+            expired_items.append((item[1], item[2], -days_left, image_for(item[1])))
         elif days_left <= 6:
             timeline[days_left + 1][1] += 1
         else:
             timeline[-1][1] += 1
         if donation.startswith(("Donate Soon", "Consider Donation")):
-            donate_items.append((item[1], item[2], days_left, donation))
+            donate_items.append((item[1], item[2], days_left, donation, image_for(item[1])))
 
     total_items = len(food_items)
     total_quantity = sum(quantities.values())
