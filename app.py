@@ -304,6 +304,96 @@ def welcome():
     return render_template("home.html")
 
 
+@app.route("/reports")
+@login_required
+def reports():
+    conn = get_connection()
+    food_items = conn.execute(
+        "SELECT id, name, quantity, expiry_date FROM food "
+        "WHERE user_id = ? ORDER BY expiry_date ASC",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+
+    today_date = date.today()
+    status_order = ["Fresh", "Near Expiry", "Expired"]
+    counts = {status: 0 for status in status_order}
+    quantities = {status: 0 for status in status_order}
+    # Expiry timeline: expired, today, next 6 days, later.
+    timeline = [("Expired", 0), ("Today", 0)]
+    timeline += [
+        ((today_date + timedelta(days=day)).strftime("%a %d"), 0)
+        for day in range(1, 7)
+    ]
+    timeline.append(("Later", 0))
+    timeline = [list(bucket) for bucket in timeline]
+    donate_items = []
+    expired_items = []
+
+    for item in food_items:
+        expiry = date.fromisoformat(item[3])
+        days_left = (expiry - today_date).days
+        status = predict_status(days_left)
+        donation = donation_recommendation(days_left, item[2])
+        counts[status] += 1
+        quantities[status] += item[2]
+        if days_left < 0:
+            timeline[0][1] += 1
+            expired_items.append((item[1], item[2], -days_left))
+        elif days_left <= 6:
+            timeline[days_left + 1][1] += 1
+        else:
+            timeline[-1][1] += 1
+        if donation.startswith(("Donate Soon", "Consider Donation")):
+            donate_items.append((item[1], item[2], days_left, donation))
+
+    total_items = len(food_items)
+    total_quantity = sum(quantities.values())
+    max_bucket = max((bucket[1] for bucket in timeline), default=0) or 1
+    for bucket in timeline:
+        bucket.append(round(bucket[1] / max_bucket * 100))
+
+    # Donut chart segments (SVG circle, radius 70).
+    circumference = 439.82
+    colours = {"Fresh": "#4cc38a", "Near Expiry": "#e8a33d", "Expired": "#e05d4f"}
+    segments = []
+    offset = 0.0
+    for status in status_order:
+        share = counts[status] / total_items if total_items else 0
+        length = share * circumference
+        segments.append(
+            {
+                "status": status,
+                "count": counts[status],
+                "quantity": quantities[status],
+                "percent": round(share * 100),
+                "colour": colours[status],
+                "dash": f"{length:.1f} {circumference - length:.1f}",
+                "offset": f"{-offset:.1f}",
+            }
+        )
+        offset += length
+
+    return render_template(
+        "reports.html",
+        username=session.get("username"),
+        generated=today_date.strftime("%d %B %Y"),
+        total_items=total_items,
+        total_quantity=total_quantity,
+        segments=segments,
+        timeline=timeline,
+        donate_items=donate_items,
+        donate_quantity=sum(item[1] for item in donate_items),
+        expired_items=expired_items,
+        expired_quantity=quantities["Expired"],
+        waste_percent=(
+            round(quantities["Expired"] / total_quantity * 100)
+            if total_quantity
+            else 0
+        ),
+    )
+
+
 @app.route("/dashboard", methods=["GET", "POST"])
 @login_required
 def dashboard():
