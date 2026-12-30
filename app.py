@@ -268,7 +268,7 @@ def dashboard():
         days_left = (expiry_date - today_date).days
         ai_status = predict_status(days_left)
         donation = donation_recommendation(days_left, item[2])
-        items.append(tuple(item) + (ai_status, donation))
+        items.append(tuple(item) + (ai_status, donation, days_left))
 
         if ai_status == "Near Expiry":
             near_expiry += 1

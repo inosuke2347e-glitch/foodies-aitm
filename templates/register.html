@@ -1,255 +1,106 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Foodies - Create Account</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f0f7f0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-
-        .container {
-            width: 100%;
-            max-width: 480px;
-            background: white;
-            padding: 35px;
-            border-radius: 15px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-        }
-
-        h1 {
-            color: #247a3c;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            color: #777;
-            margin-bottom: 25px;
-        }
-
-        label {
-            display: block;
-            margin: 18px 0 8px;
-            font-weight: bold;
-        }
-
-        input {
-            width: 100%;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-
-        .password-box {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .password-box input {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .show-btn {
-            padding: 12px;
-            border: 1px solid #2e7d32;
-            border-radius: 8px;
-            background: white;
-            color: #2e7d32;
-            cursor: pointer;
-        }
-
-        #strengthMessage {
-            font-size: 13px;
-            margin-top: 8px;
-        }
-
-        .requirements {
-            font-size: 13px;
-            color: #666;
-            line-height: 1.7;
-            margin-top: 8px;
-        }
-
-        .error {
-            color: red;
-            background: #fff0f0;
-            padding: 10px;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .create-btn {
-            width: 100%;
-            padding: 14px;
-            margin-top: 25px;
-            background: #388653;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .create-btn:hover {
-            background: #247a3c;
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 20px;
-            color: #777;
-        }
-
-        .login-link a {
-            color: #247a3c;
-            font-weight: bold;
-            text-decoration: none;
-        }
-
-        .footer {
-            text-align: center;
-            color: #999;
-            font-size: 13px;
-            margin-top: 25px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodies - Create Account</title>
+<style>
+:root{--bg:#0b100e;--panel:#121814;--line:#243028;--ink:#eef3ee;--muted:#9db3a4;--lime:#a3d65c;--fresh:#4cc38a;--near:#e8a33d;--expired:#e05d4f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+.page{display:grid;grid-template-columns:1.1fr .9fr;min-height:100vh}
+.intro{padding:48px 7%;display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.brand{font-weight:700;letter-spacing:.18em;font-size:14px}
+.brand i{color:var(--lime);font-style:normal}
+.intro h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(44px,6vw,76px);line-height:1.02}
+.intro h1 em{color:var(--lime)}
+.intro p{color:var(--muted);font-size:17px;line-height:1.65;max-width:46ch;margin-top:20px}
+.legend{border-top:1px solid var(--line)}
+.legend div{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.legend b{width:150px;font-weight:600}
+.legend span{color:var(--muted)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.form-side{background:var(--panel);border-left:1px solid var(--line);padding:40px 9%;display:flex;flex-direction:column;justify-content:center}
+.form-side h2{font-family:Georgia,serif;font-weight:400;font-size:34px;margin-bottom:8px}
+.sub{color:var(--muted);line-height:1.55;margin-bottom:10px}
+label{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;margin:18px 0 8px;color:var(--muted)}
+input{width:100%;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:16px}
+input:focus{outline:2px solid var(--lime);outline-offset:1px;border-color:transparent}
+.password-box{display:flex;gap:8px}
+.password-box input{flex:1;min-width:0}
+.show-btn{padding:0 16px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--lime);font-weight:600;cursor:pointer}
+#strengthMessage{font-size:13px;margin-top:8px;min-height:16px}
+.requirements{font-size:13px;color:var(--muted);line-height:1.8;margin-top:6px}
+.create-btn{width:100%;margin-top:24px;padding:15px;border:0;border-radius:10px;background:var(--lime);color:#14200c;font-size:16px;font-weight:700;cursor:pointer;transition:transform .15s ease,background .15s ease}
+.create-btn:hover{background:#b7e27e;transform:translateY(-1px)}
+.error{background:#2a1713;color:#f0a294;border:1px solid #4a2620;padding:12px 14px;border-radius:10px;font-size:14px;margin-top:16px}
+.switch{text-align:center;color:var(--muted);font-size:14px;margin-top:22px}
+a{color:var(--lime);font-weight:600;text-decoration:none}
+a:hover{text-decoration:underline}
+.tagline{text-align:center;color:#5f7265;font-size:12px;margin-top:14px;letter-spacing:.06em}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.intro,.form-side{animation:rise .5s ease both}
+.form-side{animation-delay:.08s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:820px){.page{grid-template-columns:1fr}.intro{padding:32px 24px 8px}.intro h1{font-size:44px}.legend{display:none}.form-side{border-left:0;padding:28px 24px 44px}}
+</style>
 </head>
-
 <body>
-
-<div class="container">
-
-    <h1>Create account</h1>
-    <p class="subtitle">Choose a username and password to get started.</p>
-
-    {% if error %}
-        <p class="error">{{ error }}</p>
-    {% endif %}
-
+<div class="page">
+  <section class="intro">
+    <div class="brand">FOODIES<i>.</i></div>
+    <div>
+      <h1>Start wasting <em>less</em> today.</h1>
+      <p>One account, your own pantry list, and a clear warning before anything expires.</p>
+    </div>
+    <div class="legend">
+      <div><span class="dot" style="background:var(--fresh)"></span><b>Fresh</b><span>more than 7 days left</span></div>
+      <div><span class="dot" style="background:var(--near)"></span><b>Near expiry</b><span>use or donate within 7 days</span></div>
+      <div><span class="dot" style="background:var(--expired)"></span><b>Expired</b><span>past its date — do not donate</span></div>
+    </div>
+  </section>
+  <section class="form-side">
+    <h2>Create account</h2>
+    <p class="sub">Choose a username and password to get started.</p>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
     <form method="POST" action="{{ url_for('register') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-
-        <label>Create username</label>
-        <input type="text"
-               name="username"
-               placeholder="Enter username"
-               minlength="3"
-               required>
-
-        <label>Create password</label>
-
-        <div class="password-box">
-            <input type="password"
-                   id="password"
-                   name="password"
-                   placeholder="Create a strong password"
-                   required>
-
-            <button type="button"
-                    class="show-btn"
-                    onclick="togglePassword('password', this)">
-                Show
-            </button>
-        </div>
-
-        <p id="strengthMessage"></p>
-
-        <div class="requirements">
-            Password must contain:
-            <br>✓ At least 8 characters
-            <br>✓ One capital letter
-            <br>✓ One small letter
-            <br>✓ One number
-            <br>✓ One special character
-        </div>
-
-        <label>Confirm password</label>
-
-        <div class="password-box">
-            <input type="password"
-                   id="confirm_password"
-                   name="confirm_password"
-                   placeholder="Enter password again"
-                   required>
-
-            <button type="button"
-                    class="show-btn"
-                    onclick="togglePassword('confirm_password', this)">
-                Show
-            </button>
-        </div>
-
-        <button type="submit" class="create-btn">
-            Create account →
-        </button>
-
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="username">Create username</label>
+      <input id="username" type="text" name="username" placeholder="Enter username" minlength="3" required autocomplete="username">
+      <label for="password">Create password</label>
+      <div class="password-box">
+        <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password">
+        <button type="button" class="show-btn" onclick="togglePassword('password', this)">Show</button>
+      </div>
+      <p id="strengthMessage"></p>
+      <div class="requirements">Password must contain at least 8 characters, one capital letter, one small letter, one number and one special character.</div>
+      <label for="confirm_password">Confirm password</label>
+      <div class="password-box">
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="Enter password again" required autocomplete="new-password">
+        <button type="button" class="show-btn" onclick="togglePassword('confirm_password', this)">Show</button>
+      </div>
+      <button type="submit" class="create-btn">Create account</button>
     </form>
-
-    <div class="login-link">
-        Already have an account?
-        <a href="{{ url_for('login') }}">Login</a>
-    </div>
-
-    <div class="footer">
-        Foodies | Food Waste Reduction System
-    </div>
-
+    <p class="switch">Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+    <p class="tagline">FOODIES · FOOD WASTAGE REDUCTION SYSTEM</p>
+  </section>
 </div>
-
 <script>
 function togglePassword(id, button) {
     const field = document.getElementById(id);
-
-    if (field.type === "password") {
-        field.type = "text";
-        button.innerText = "Hide";
-    } else {
-        field.type = "password";
-        button.innerText = "Show";
-    }
+    if (field.type === "password") { field.type = "text"; button.innerText = "Hide"; }
+    else { field.type = "password"; button.innerText = "Show"; }
 }
-
 document.getElementById("password").addEventListener("input", function() {
-
     const password = this.value;
     const message = document.getElementById("strengthMessage");
-
-    const upper = /[A-Z]/.test(password);
-    const lower = /[a-z]/.test(password);
-    const number = /[0-9]/.test(password);
-    const special = /[^A-Za-z0-9]/.test(password);
-
-    if (password.length === 0) {
-        message.innerText = "";
-    }
-    else if (password.length >= 8 && upper && lower && number && special) {
-        message.innerText = "Strong password ✓";
-        message.style.color = "green";
-    }
-    else {
-        message.innerText = "Weak password - Follow all requirements.";
-        message.style.color = "red";
-    }
+    const strong = password.length >= 8 && /[A-Z]/.test(password) &&
+                   /[a-z]/.test(password) && /[0-9]/.test(password) &&
+                   /[^A-Za-z0-9]/.test(password);
+    if (password.length === 0) { message.innerText = ""; }
+    else if (strong) { message.innerText = "Strong password"; message.style.color = "#4cc38a"; }
+    else { message.innerText = "Weak password — follow all requirements."; message.style.color = "#e8a33d"; }
 });
 </script>
-
 </body>
 </html>

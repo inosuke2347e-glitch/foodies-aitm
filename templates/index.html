@@ -1,426 +1,159 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Food Wastage Management System</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f7f0;
-            margin: 0;
-            padding: 20px;
-            color: #333;
-        }
-
-        nav {
-            background-color: #2e7d32;
-            padding: 18px;
-            text-align: center;
-            border-radius: 8px;
-        }
-
-        nav a {
-            color: white;
-            margin: 15px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        h1 {
-            text-align: center;
-            color: #247a3c;
-            margin-top: 30px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #666;
-        }
-
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-            max-width: 1200px;
-            margin: 30px auto;
-        }
-
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-            border-top: 4px solid #2e7d32;
-        }
-
-        .card h3 {
-            color: #333;
-            font-size: 18px;
-        }
-
-        .card h2 {
-            color: #2e7d32;
-            font-size: 30px;
-        }
-
-        .container {
-            background: white;
-            padding: 25px;
-            margin: 25px auto;
-            max-width: 1200px;
-            width: 100%;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .container h2 {
-            color: #2e7d32;
-        }
-
-        input {
-            padding: 12px;
-            margin: 8px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-        }
-
-        button {
-            background-color: #247a3c;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background-color: #1b5e20;
-        }
-
-        .table-wrapper {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            min-width: 950px;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th {
-            background-color: #2e7d32;
-            color: white;
-            padding: 15px 12px;
-            text-align: center;
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 14px 12px;
-            text-align: center;
-            border-bottom: 1px solid #ddd;
-            white-space: nowrap;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f2f8f2;
-        }
-
-        tr:hover {
-            background-color: #e5f3e5;
-        }
-
-        .fresh {
-            color: green;
-            font-weight: bold;
-        }
-
-        .near-expiry {
-            color: #e69500;
-            font-weight: bold;
-        }
-
-        .expired {
-            color: red;
-            font-weight: bold;
-        }
-
-        .action a {
-            display: inline-block;
-            padding: 8px 12px;
-            margin: 3px;
-            border-radius: 5px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-        }
-
-        .edit {
-            background-color: #218838;
-        }
-
-        .delete {
-            background-color: #dc3545;
-        }
-
-        .edit:hover {
-            background-color: #1b5e20;
-        }
-
-        .delete:hover {
-            background-color: #b71c1c;
-        }
-
-        .notification {
-            background-color: #fff8e1;
-            border-left: 5px solid #e6a700;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 5px;
-        }
-
-        .popup-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-
-        .popup-box {
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            width: 90%;
-            max-width: 380px;
-            text-align: center;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
-        }
-
-        .popup-box h2 {
-            color: #2e7d32;
-            margin-top: 0;
-        }
-
-        .popup-box p {
-            color: #555;
-            line-height: 1.5;
-        }
-
-        .yes-btn {
-            background: #dc3545;
-            margin: 8px;
-        }
-
-        .yes-btn:hover {
-            background: #b71c1c;
-        }
-
-        .no-btn {
-            background: #6c757d;
-            margin: 8px;
-        }
-
-        .no-btn:hover {
-            background: #545b62;
-        }
-
-        @media (max-width: 600px) {
-            body {
-                padding: 10px;
-            }
-
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-
-            nav a {
-                margin: 7px;
-                font-size: 14px;
-            }
-
-            .container {
-                padding: 15px;
-            }
-
-            input {
-                width: 100%;
-                margin: 8px 0;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodies Dashboard — Food Wastage Management</title>
+<style>
+:root{--bg:#0b100e;--panel:#121814;--panel2:#171f1a;--line:#243028;--ink:#eef3ee;--muted:#9db3a4;--lime:#a3d65c;--fresh:#4cc38a;--near:#e8a33d;--expired:#e05d4f}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 5%;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;letter-spacing:.18em;font-size:14px}
+.brand i{color:var(--lime);font-style:normal}
+header nav{display:flex;gap:26px;font-size:14px}
+header a{color:var(--muted);text-decoration:none;font-weight:600}
+header a:hover{color:var(--ink)}
+main{width:min(1180px,100%);margin:0 auto;padding:44px 5% 64px}
+.kicker{color:var(--lime);font-size:12px;font-weight:700;letter-spacing:.16em;margin-bottom:12px}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.08}
+h1 em{color:var(--lime)}
+.sub{color:var(--muted);margin-top:12px;line-height:1.6}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:36px 0;background:var(--panel)}
+.kpi{padding:24px 26px}
+.kpi+.kpi{border-left:1px solid var(--line)}
+.kpi .label{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.05em}
+.kpi .value{font-family:Georgia,serif;font-size:44px;margin-top:8px;font-variant-numeric:tabular-nums}
+.kpi .value.near{color:var(--near)}
+.kpi .value.expired{color:var(--expired)}
+.notice{background:#241a0d;border:1px solid #4a3814;color:#f2cd8f;border-radius:12px;padding:16px 20px;margin-bottom:28px;line-height:1.7;font-size:15px}
+.notice b{color:var(--near)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:28px}
+.panel h2{font-family:Georgia,serif;font-weight:400;font-size:24px;margin-bottom:20px}
+.error{background:#2a1713;color:#f0a294;border:1px solid #4a2620;padding:12px 14px;border-radius:10px;font-size:14px;margin-bottom:18px}
+.add-form{display:grid;grid-template-columns:2fr 1fr 1.4fr auto;gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:600;letter-spacing:.04em;margin-bottom:8px;color:var(--muted)}
+input{width:100%;padding:13px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:16px;color-scheme:dark}
+input:focus{outline:2px solid var(--lime);outline-offset:1px;border-color:transparent}
+.add-btn{padding:14px 26px;border:0;border-radius:10px;background:var(--lime);color:#14200c;font-size:15px;font-weight:700;cursor:pointer;transition:transform .15s ease,background .15s ease;white-space:nowrap}
+.add-btn:hover{background:#b7e27e;transform:translateY(-1px)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{text-align:left;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;padding:12px 14px;border-bottom:1px solid var(--line)}
+td{padding:16px 14px;border-bottom:1px solid #1b241e;vertical-align:middle;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .12s ease}
+tbody tr:hover{background:var(--panel2)}
+.food-name{font-weight:600;font-size:16px}
+.bar{height:5px;background:#223028;border-radius:3px;margin-top:8px;width:150px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px}
+.days{color:var(--muted);font-size:13px;margin-top:6px}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.pill.fresh{background:#123324;color:var(--fresh)}
+.pill.near{background:#33240d;color:var(--near)}
+.pill.expired{background:#331613;color:var(--expired)}
+.donation{color:var(--muted);font-size:14px;line-height:1.5;max-width:26ch}
+.actions{display:flex;gap:8px;align-items:center}
+.edit-link{padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600}
+.edit-link:hover{border-color:var(--lime);color:var(--lime)}
+.delete-btn{padding:8px 14px;border:1px solid #4a2620;border-radius:8px;background:transparent;color:#f0a294;font-size:13px;font-weight:600;cursor:pointer}
+.delete-btn:hover{background:#2a1713}
+.empty{color:var(--muted);text-align:center;padding:44px 20px;line-height:1.7}
+.empty b{color:var(--ink);font-family:Georgia,serif;font-size:20px;font-weight:400;display:block;margin-bottom:6px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+main>*{animation:rise .5s ease both}
+main>*:nth-child(4){animation-delay:.08s}
+main>*:nth-child(5){animation-delay:.14s}
+main>*:nth-child(6){animation-delay:.2s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){
+  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .kpi{padding:16px}
+  .kpi .value{font-size:30px}
+  .add-form{grid-template-columns:1fr 1fr}
+  .add-btn{grid-column:1/-1}
+  .panel{padding:20px}
+}
+</style>
 </head>
-
 <body>
+<header>
+  <div class="brand">FOODIES<i>.</i></div>
+  <nav>
+    <a href="{{ url_for('welcome') }}">Home</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+  </nav>
+</header>
+<main>
+  <p class="kicker">AI-BASED FOOD WASTAGE REDUCTION</p>
+  <h1>Your pantry, <em>by expiry.</em></h1>
+  <p class="sub">Smart food inventory for retail shops{% if username %} — signed in as {{ username }}{% endif %}. Items are private to your account.</p>
 
-    <nav>
-        <a href="{{ url_for('welcome') }}">Home</a>
-        <a href="/logout">Logout</a>
-    </nav>
+  <section class="kpis">
+    <div class="kpi"><div class="label">TOTAL FOOD ITEMS</div><div class="value">{{ items|length }}</div></div>
+    <div class="kpi"><div class="label">NEAR EXPIRY</div><div class="value near">{{ near_expiry }}</div></div>
+    <div class="kpi"><div class="label">EXPIRED</div><div class="value expired">{{ expired }}</div></div>
+  </section>
 
-    <h1>AI-Based Food Wastage Reduction and Expiry Management System</h1>
+  {% if notifications %}
+  <div class="notice"><b>Expiry notifications:</b><br>{% for message in notifications %}{{ message }}<br>{% endfor %}</div>
+  {% endif %}
 
-    <p class="subtitle">
-        Smart Food Inventory Management for Retail Shops
-    </p>
+  <section class="panel" id="add-food">
+    <h2>Add a food item</h2>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="POST" class="add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div><label for="name">Food name</label><input id="name" type="text" name="name" placeholder="Enter food name" required></div>
+      <div><label for="quantity">Quantity</label><input id="quantity" type="number" name="quantity" min="1" placeholder="0" required></div>
+      <div><label for="expiry">Expiry date</label><input id="expiry" type="date" name="expiry" required></div>
+      <button type="submit" class="add-btn">Add food</button>
+    </form>
+  </section>
 
-    <div class="dashboard">
-
-        <div class="card">
-            <h3>Total Food Items</h3>
-            <h2>{{ items|length }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Near Expiry Items</h3>
-            <h2>{{ near_expiry }}</h2>
-        </div>
-
-        <div class="card">
-            <h3>Expired Items</h3>
-            <h2>{{ expired }}</h2>
-        </div>
-
+  <section class="panel" id="inventory">
+    <h2>Food inventory</h2>
+    {% if items %}
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Food</th><th>Qty</th><th>Expiry</th><th>Status</th><th>Donation recommendation</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+      {% for item in items %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>
+            <span class="food-name">{{ item[1] }}</span>
+            <div class="bar"><i style="width:{{ [[item[6],0]|max,30]|min * 100 // 30 }}%;background:{% if item[4] == 'Fresh' %}var(--fresh){% elif item[4] == 'Near Expiry' %}var(--near){% else %}var(--expired){% endif %}"></i></div>
+            <div class="days">{% if item[6] < 0 %}{{ -item[6] }} day{{ 's' if item[6] != -1 }} past expiry{% elif item[6] == 0 %}expires today{% else %}{{ item[6] }} day{{ 's' if item[6] != 1 }} left{% endif %}</div>
+          </td>
+          <td>{{ item[2] }}</td>
+          <td>{{ item[3] }}</td>
+          <td>
+            {% if item[4] == "Fresh" %}<span class="pill fresh">Fresh</span>
+            {% elif item[4] == "Near Expiry" %}<span class="pill near">Near Expiry</span>
+            {% else %}<span class="pill expired">Expired</span>{% endif %}
+          </td>
+          <td class="donation">{{ item[5] }}</td>
+          <td>
+            <div class="actions">
+              <a class="edit-link" href="/edit/{{ item[0] }}">Edit</a>
+              <form method="POST" action="/delete/{{ item[0] }}" onsubmit="return confirm('Are you sure you want to delete this food item?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="delete-btn">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
     </div>
-
-    {% if notifications %}
-    <div class="container">
-        <h2>Expiry Notifications</h2>
-
-        {% for message in notifications %}
-        <div class="notification">
-            {{ message }}
-        </div>
-        {% endfor %}
-    </div>
+    {% else %}
+    <div class="empty"><b>Nothing in the pantry yet.</b>Add your first food item above and Foodies will watch its expiry date for you.</div>
     {% endif %}
-
-    <div class="container" id="add-food">
-        <h2>Add Food Item</h2>
-        {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
-
-        <form method="POST">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            Food Name:
-            <input type="text" name="name"
-                   placeholder="Enter food name" required>
-
-            Quantity:
-            <input type="number" name="quantity"
-                   min="1" placeholder="Enter quantity" required>
-
-            Expiry Date:
-            <input type="date" name="expiry" required>
-
-            <button type="submit">Add Food</button>
-        </form>
-    </div>
-
-    <div class="container" id="inventory">
-        <h2>Food Inventory</h2>
-
-        <div class="table-wrapper">
-            <table>
-                <tr>
-                    <th>ID</th>
-                    <th>Food Name</th>
-                    <th>Quantity</th>
-                    <th>Expiry Date</th>
-                    <th>Status</th>
-                    <th>Donation Recommendation</th>
-                    <th>Action</th>
-                </tr>
-
-                {% for item in items %}
-                <tr>
-                    <!-- Sequential display ID -->
-                    <td>{{ loop.index }}</td>
-
-                    <td>{{ item[1] }}</td>
-                    <td>{{ item[2] }}</td>
-                    <td>{{ item[3] }}</td>
-
-                    <td>
-                        {% if item[4] == "Fresh" %}
-                            <span class="fresh">{{ item[4] }}</span>
-                        {% elif item[4] == "Near Expiry" %}
-                            <span class="near-expiry">{{ item[4] }}</span>
-                        {% else %}
-                            <span class="expired">{{ item[4] }}</span>
-                        {% endif %}
-                    </td>
-
-                    <td>{{ item[5] }}</td>
-
-                    <td class="action">
-                        <a class="edit" href="/edit/{{ item[0] }}">
-                            Edit
-                        </a>
-
-                        <form method="POST" action="/delete/{{ item[0] }}" style="display:inline"
-                              onsubmit="return confirm('Are you sure you want to delete this food item?')">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="delete" style="border:none;cursor:pointer;padding:8px 12px;border-radius:5px;color:white;font-size:13px;background:#dc3545">Delete</button>
-                        </form>
-                    </td>
-                </tr>
-                {% endfor %}
-            </table>
-        </div>
-    </div>
-
-    <!-- Confirmation Popup -->
-    <div class="popup-overlay" id="deletePopup">
-        <div class="popup-box">
-            <h2>Confirm Deletion</h2>
-
-            <p>Are you sure you want to delete this food item?</p>
-
-            <button class="yes-btn" onclick="confirmDelete()">
-                Yes
-            </button>
-
-            <button class="no-btn" onclick="closeDeletePopup()">
-                No
-            </button>
-        </div>
-    </div>
-
-    <script>
-        let deleteUrl = "";
-
-        function showDeletePopup(event, url) {
-            event.preventDefault();
-            deleteUrl = url;
-
-            document.getElementById("deletePopup").style.display = "flex";
-        }
-
-        function confirmDelete() {
-            if (deleteUrl) {
-                window.location.href = deleteUrl;
-            }
-        }
-
-        function closeDeletePopup() {
-            deleteUrl = "";
-            document.getElementById("deletePopup").style.display = "none";
-        }
-    </script>
-
+  </section>
+</main>
 </body>
 </html>
