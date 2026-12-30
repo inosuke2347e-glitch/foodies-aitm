@@ -19,13 +19,22 @@ main{width:min(1180px,100%);margin:0 auto;padding:44px 5% 64px}
 h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:clamp(34px,5vw,52px);line-height:1.08}
 h1 em{color:var(--lime)}
 .sub{color:var(--muted);margin-top:12px;line-height:1.6}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:36px 0;background:var(--panel)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:36px 0;background:var(--panel)}
 .kpi{padding:24px 26px}
 .kpi+.kpi{border-left:1px solid var(--line)}
 .kpi .label{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.05em}
 .kpi .value{font-family:Georgia,serif;font-size:44px;margin-top:8px;font-variant-numeric:tabular-nums}
 .kpi .value.near{color:var(--near)}
 .kpi .value.expired{color:var(--expired)}
+.kpi .value.donate{color:var(--lime)}
+.filter-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.filter-bar input[type=search]{flex:1;min-width:200px}
+.filter-bar select{padding:13px 14px;background:var(--bg);border:1px solid var(--line);border-radius:10px;color:var(--ink);font-size:15px}
+.filter-btn{padding:13px 22px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.filter-btn:hover{border-color:var(--lime);color:var(--lime)}
+.clear-link{align-self:center;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px}
+.food-cell{display:flex;gap:16px;align-items:center}
+.food-pic{width:72px;height:72px;border-radius:12px;object-fit:cover;flex:none;background:var(--panel2)}
 .notice{background:#241a0d;border:1px solid #4a3814;color:#f2cd8f;border-radius:12px;padding:16px 20px;margin-bottom:28px;line-height:1.7;font-size:15px}
 .notice b{color:var(--near)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px;margin-bottom:28px}
@@ -67,7 +76,9 @@ main>*:nth-child(5){animation-delay:.14s}
 main>*:nth-child(6){animation-delay:.2s}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:760px){
-  .kpis{grid-template-columns:1fr 1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .kpi:nth-child(3){border-left:0;border-top:1px solid var(--line)}
+  .kpi:nth-child(4){border-top:1px solid var(--line)}
   .kpi{padding:16px}
   .kpi .value{font-size:30px}
   .add-form{grid-template-columns:1fr 1fr}
@@ -90,9 +101,10 @@ main>*:nth-child(6){animation-delay:.2s}
   <p class="sub">Smart food inventory for retail shops{% if username %} — signed in as {{ username }}{% endif %}. Items are private to your account.</p>
 
   <section class="kpis">
-    <div class="kpi"><div class="label">TOTAL FOOD ITEMS</div><div class="value">{{ items|length }}</div></div>
+    <div class="kpi"><div class="label">TOTAL FOOD ITEMS</div><div class="value">{{ total_items }}</div></div>
     <div class="kpi"><div class="label">NEAR EXPIRY</div><div class="value near">{{ near_expiry }}</div></div>
     <div class="kpi"><div class="label">EXPIRED</div><div class="value expired">{{ expired }}</div></div>
+    <div class="kpi"><div class="label">DONATE SOON</div><div class="value donate">{{ donate_soon }}</div></div>
   </section>
 
   {% if notifications %}
@@ -113,6 +125,17 @@ main>*:nth-child(6){animation-delay:.2s}
 
   <section class="panel" id="inventory">
     <h2>Food inventory</h2>
+    <form method="GET" class="filter-bar">
+      <input type="search" name="q" value="{{ search }}" placeholder="Search products — try milk, bread, rice">
+      <select name="status">
+        <option value="" {% if not status_filter %}selected{% endif %}>All statuses</option>
+        <option value="Fresh" {% if status_filter == 'Fresh' %}selected{% endif %}>Fresh</option>
+        <option value="Near Expiry" {% if status_filter == 'Near Expiry' %}selected{% endif %}>Near Expiry</option>
+        <option value="Expired" {% if status_filter == 'Expired' %}selected{% endif %}>Expired</option>
+      </select>
+      <button type="submit" class="filter-btn">Filter</button>
+      {% if search or status_filter %}<a class="clear-link" href="{{ url_for('dashboard') }}">Clear</a>{% endif %}
+    </form>
     {% if items %}
     <div class="table-wrap">
     <table>
@@ -124,9 +147,14 @@ main>*:nth-child(6){animation-delay:.2s}
         <tr>
           <td>{{ loop.index }}</td>
           <td>
+            <div class="food-cell">
+            <img class="food-pic" src="{{ item[7] }}" alt="{{ item[1] }}" loading="lazy">
+            <div>
             <span class="food-name">{{ item[1] }}</span>
             <div class="bar"><i style="width:{{ [[item[6],0]|max,30]|min * 100 // 30 }}%;background:{% if item[4] == 'Fresh' %}var(--fresh){% elif item[4] == 'Near Expiry' %}var(--near){% else %}var(--expired){% endif %}"></i></div>
             <div class="days">{% if item[6] < 0 %}{{ -item[6] }} day{{ 's' if item[6] != -1 }} past expiry{% elif item[6] == 0 %}expires today{% else %}{{ item[6] }} day{{ 's' if item[6] != 1 }} left{% endif %}</div>
+            </div>
+            </div>
           </td>
           <td>{{ item[2] }}</td>
           <td>{{ item[3] }}</td>
@@ -151,7 +179,11 @@ main>*:nth-child(6){animation-delay:.2s}
     </table>
     </div>
     {% else %}
+    {% if search or status_filter %}
+    <div class="empty"><b>No products match that filter.</b>Try a different search, or clear the filter to see everything.</div>
+    {% else %}
     <div class="empty"><b>Nothing in the pantry yet.</b>Add your first food item above and Foodies will watch its expiry date for you.</div>
+    {% endif %}
     {% endif %}
   </section>
 </main>

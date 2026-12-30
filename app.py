@@ -59,7 +59,8 @@ def create_database():
             user_id INTEGER NOT NULL REFERENCES users(id),
             name TEXT NOT NULL,
             quantity INTEGER NOT NULL,
-            expiry_date TEXT NOT NULL
+            expiry_date TEXT NOT NULL,
+            image_url TEXT
         )
         """
     )
@@ -67,12 +68,80 @@ def create_database():
     columns = [row[1] for row in conn.execute("PRAGMA table_info(food)")]
     if "user_id" not in columns:
         conn.execute("ALTER TABLE food ADD COLUMN user_id INTEGER")
+    if "image_url" not in columns:
+        conn.execute("ALTER TABLE food ADD COLUMN image_url TEXT")
     conn.commit()
     conn.close()
 
 
 # Serverless hosting never runs the __main__ block, so set up at import.
 create_database()
+
+
+# Demo products loaded into every new account so the dashboard, alerts
+# and donation advice are visible immediately. Expiry is relative to
+# today, so the fresh / near-expiry / expired mix is always the same.
+def photo(photo_id):
+    return (
+        f"https://images.unsplash.com/{photo_id}"
+        "?auto=format&fit=crop&w=320&q=70"
+    )
+
+
+PRODUCT_PHOTOS = [
+    (("rice",), "photo-1586201375761-83865001e31c"),
+    (("oil",), "photo-1474979266404-7eaacbcd87c5"),
+    (("orange",), "photo-1587735243615-c03f25aaff15"),
+    (("yogurt", "curd"), "photo-1488477181946-6428a0291777"),
+    (("tomato",), "photo-1546094096-0df4bcaaa337"),
+    (("milk",), "photo-1550583724-b2692b85b150"),
+    (("banana",), "photo-1571771894821-ce9b6c11b08e"),
+    (("egg",), "photo-1582722872445-44dc5f7e3c8f"),
+    (("bread",), "photo-1509440159596-0249088772ff"),
+]
+DEFAULT_PHOTO = "photo-1542838132-92c53300491e"  # fresh vegetables
+
+
+def image_for(name):
+    lowered = name.lower()
+    for keywords, photo_id in PRODUCT_PHOTOS:
+        if any(word in lowered for word in keywords):
+            return photo(photo_id)
+    return photo(DEFAULT_PHOTO)
+
+
+DEMO_PRODUCTS = [
+    ("Basmati Rice (5 kg bag)", 25, 60),
+    ("Cooking Oil (1 L bottle)", 6, 90),
+    ("Oranges (crate)", 30, 14),
+    ("Yogurt Cups", 24, 6),
+    ("Tomatoes (crate)", 15, 4),
+    ("Toned Milk (500 ml packet)", 12, 2),
+    ("Bananas (dozen)", 20, 1),
+    ("Eggs (tray of 30)", 10, 0),
+    ("Brown Bread Loaf", 8, -1),
+]
+
+
+def seed_demo_products(user_id):
+    today = date.today()
+    conn = get_connection()
+    conn.executemany(
+        "INSERT INTO food (user_id, name, quantity, expiry_date, image_url) "
+        "VALUES (?, ?, ?, ?, ?)",
+        [
+            (
+                user_id,
+                name,
+                quantity,
+                (today + timedelta(days=days)).isoformat(),
+                image_for(name),
+            )
+            for name, quantity, days in DEMO_PRODUCTS
+        ],
+    )
+    conn.commit()
+    conn.close()
 
 
 # --- CSRF protection for every form ---
@@ -173,6 +242,7 @@ def register():
                 conn.commit()
                 user_id = cursor.lastrowid
                 conn.close()
+                seed_demo_products(user_id)
                 session.clear()
                 session["user_id"] = user_id
                 session["username"] = username
@@ -235,9 +305,9 @@ def dashboard():
             name, quantity, expiry = values
             conn = get_connection()
             conn.execute(
-                "INSERT INTO food (user_id, name, quantity, expiry_date) "
-                "VALUES (?, ?, ?, ?)",
-                (session["user_id"], name, quantity, expiry),
+                "INSERT INTO food (user_id, name, quantity, expiry_date, image_url) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (session["user_id"], name, quantity, expiry, image_for(name)),
             )
             conn.commit()
             conn.close()
@@ -245,8 +315,8 @@ def dashboard():
 
     conn = get_connection()
     food_items = conn.execute(
-        "SELECT id, name, quantity, expiry_date FROM food "
-        "WHERE user_id = ? ORDER BY id",
+        "SELECT id, name, quantity, expiry_date, image_url FROM food "
+        "WHERE user_id = ? ORDER BY expiry_date ASC, id ASC",
         (session["user_id"],),
     ).fetchall()
     conn.close()
@@ -258,6 +328,7 @@ def dashboard():
     items = []
     near_expiry = 0
     expired = 0
+    donate_soon = 0
     notifications = []
 
     for item in food_items:
@@ -268,7 +339,7 @@ def dashboard():
         days_left = (expiry_date - today_date).days
         ai_status = predict_status(days_left)
         donation = donation_recommendation(days_left, item[2])
-        items.append(tuple(item) + (ai_status, donation, days_left))
+        items.append(tuple(item[:4]) + (ai_status, donation, days_left, item[4] or image_for(item[1])))
 
         if ai_status == "Near Expiry":
             near_expiry += 1
@@ -276,10 +347,24 @@ def dashboard():
         elif ai_status == "Expired":
             expired += 1
             notifications.append(item[1] + " is expired.")
+        if donation.startswith(("Donate Soon", "Consider Donation")):
+            donate_soon += 1
+
+    total_items = len(items)
+    search = request.args.get("q", "").strip()
+    status_filter = request.args.get("status", "").strip()
+    if search:
+        items = [i for i in items if search.lower() in i[1].lower()]
+    if status_filter in ("Fresh", "Near Expiry", "Expired"):
+        items = [i for i in items if i[4] == status_filter]
 
     return render_template(
         "index.html",
         items=items,
+        total_items=total_items,
+        donate_soon=donate_soon,
+        search=search,
+        status_filter=status_filter,
         today=today,
         warning_date=warning_date,
         near_expiry=near_expiry,
@@ -309,7 +394,7 @@ def edit_food(food_id):
     conn = get_connection()
     conn.row_factory = sqlite3.Row
     food = conn.execute(
-        "SELECT id, name, quantity, expiry_date FROM food "
+        "SELECT id, name, quantity, expiry_date, image_url FROM food "
         "WHERE id = ? AND user_id = ?",
         (food_id, session["user_id"]),
     ).fetchone()
