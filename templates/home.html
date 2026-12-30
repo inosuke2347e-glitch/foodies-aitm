@@ -1,0 +1,225 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foodies - Home</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f8f2;
+            color: #263b2d;
+        }
+
+        header {
+            background: #1b5e35;
+            color: white;
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            font-size: 27px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .hero {
+            min-height: 420px;
+            padding: 60px 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+            flex-wrap: wrap;
+            background: linear-gradient(120deg, #e1f2e3, #f7fff7);
+        }
+
+        .hero-text {
+            flex: 1;
+            min-width: 260px;
+        }
+
+        .hero-text h1 {
+            font-size: 42px;
+            color: #1b5e35;
+            margin-bottom: 20px;
+        }
+
+        .hero-text p {
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 25px;
+        }
+
+        .hero img {
+            width: 42%;
+            min-width: 260px;
+            max-height: 300px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #1b5e35;
+            color: white;
+            padding: 13px 25px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #124526;
+        }
+
+        .features {
+            padding: 45px 7%;
+            text-align: center;
+        }
+
+        .features h2 {
+            color: #1b5e35;
+            font-size: 30px;
+            margin-bottom: 30px;
+        }
+
+        .feature-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .feature {
+            background: white;
+            padding: 25px 15px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .feature h3 {
+            color: #1b5e35;
+            margin-bottom: 12px;
+        }
+
+        .feature p {
+            line-height: 1.5;
+        }
+
+        footer {
+            background: #1b5e35;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 750px) {
+            .hero {
+                text-align: center;
+                justify-content: center;
+            }
+
+            .hero-text h1 {
+                font-size: 32px;
+            }
+
+            .hero img {
+                width: 100%;
+            }
+
+            .feature-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 450px) {
+            .feature-container {
+                grid-template-columns: 1fr;
+            }
+
+            header h2 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>🍃 Foodies</h2>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Welcome to Foodies!</h1>
+
+            <p>
+                Save Food, Reduce Waste!
+                Manage food expiry dates, predict food status
+                using AI and reduce food wastage.
+            </p>
+
+            <a href="{{ url_for('dashboard') }}" class="btn">
+                + Add Food
+            </a>
+        </div>
+
+        <img
+            src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=900"
+            alt="Fresh fruits and vegetables"
+        >
+    </section>
+
+    <section class="features">
+        <h2>Our Features</h2>
+
+        <div class="feature-container">
+
+            <div class="feature">
+                <h3>📅 Expiry Tracking</h3>
+                <p>Track food expiry dates easily.</p>
+            </div>
+
+            <div class="feature">
+                <h3>🤖 AI Prediction</h3>
+                <p>Predict food status using AI technology.</p>
+            </div>
+
+            <div class="feature">
+                <h3>🔔 Notifications</h3>
+                <p>Get notifications about food expiry.</p>
+            </div>
+
+            <div class="feature">
+                <h3>❤️ Donation</h3>
+                <p>Get suggestions to reduce food wastage.</p>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <p>Foodies - Save Food, Reduce Waste!</p>
+        <p>Food Expiry Management System</p>
+    </footer>
+
+</body>
+</html>
