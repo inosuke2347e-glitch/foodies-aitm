@@ -134,8 +134,15 @@ DEMO_PRODUCTS = [
 
 
 def seed_demo_products(user_id):
+    """Insert demo products that are not already in this account."""
     today = date.today()
     conn = get_connection()
+    existing = {
+        row[0]
+        for row in conn.execute(
+            "SELECT name FROM food WHERE user_id = ?", (user_id,)
+        )
+    }
     conn.executemany(
         "INSERT INTO food (user_id, name, quantity, expiry_date, image_url) "
         "VALUES (?, ?, ?, ?, ?)",
@@ -148,6 +155,7 @@ def seed_demo_products(user_id):
                 image_for(name),
             )
             for name, quantity, days in DEMO_PRODUCTS
+            if name not in existing
         ],
     )
     conn.commit()
@@ -399,6 +407,13 @@ def reports():
             else 0
         ),
     )
+
+
+@app.route("/load-demo", methods=["POST"])
+@login_required
+def load_demo():
+    seed_demo_products(session["user_id"])
+    return redirect(url_for("dashboard"))
 
 
 @app.route("/dashboard", methods=["GET", "POST"])

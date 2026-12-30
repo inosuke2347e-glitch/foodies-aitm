@@ -133,7 +133,13 @@ main>*:nth-child(6){animation-delay:.2s}
   </section>
 
   <section class="panel" id="inventory">
-    <h2>Food inventory</h2>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <h2>Food inventory</h2>
+      <form method="POST" action="{{ url_for('load_demo') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="filter-btn">Load demo products</button>
+      </form>
+    </div>
     <form method="GET" class="filter-bar">
       <input type="search" name="q" value="{{ search }}" placeholder="Search products — try milk, bread, rice">
       <select name="status">
