@@ -1,3 +1,4 @@
+import base64
 import os
 import secrets
 import sqlite3
@@ -5,10 +6,15 @@ from datetime import date, datetime, timedelta
 from functools import wraps
 from pathlib import Path
 
-from flask import Flask, abort, redirect, render_template, request, session, url_for
+from flask import (Flask, Response, abort, redirect, render_template,
+                   request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from ai_model import donation_recommendation, predict_status
+from product_images import IMAGES_1
+from product_images2 import IMAGES_2
+
+PRODUCT_IMAGES = {**IMAGES_1, **IMAGES_2}
 
 app = Flask(__name__)
 
@@ -81,33 +87,37 @@ create_database()
 # Demo products loaded into every new account so the dashboard, alerts
 # and donation advice are visible immediately. Expiry is relative to
 # today, so the fresh / near-expiry / expired mix is always the same.
-def photo(photo_id):
-    return (
-        f"https://images.unsplash.com/{photo_id}"
-        "?auto=format&fit=crop&w=320&q=70"
-    )
-
-
+# Photos are served by this app at /img/<key>.jpg so they always load,
+# with no external image host involved.
 PRODUCT_PHOTOS = [
-    (("rice",), "photo-1586201375761-83865001e31c"),
-    (("oil",), "photo-1474979266404-7eaacbcd87c5"),
-    (("orange",), "photo-1587735243615-c03f25aaff15"),
-    (("yogurt", "curd"), "photo-1488477181946-6428a0291777"),
-    (("tomato",), "photo-1546094096-0df4bcaaa337"),
-    (("milk",), "photo-1550583724-b2692b85b150"),
-    (("banana",), "photo-1571771894821-ce9b6c11b08e"),
-    (("egg",), "photo-1582722872445-44dc5f7e3c8f"),
-    (("bread",), "photo-1509440159596-0249088772ff"),
+    (("rice",), "rice"),
+    (("oil",), "oil"),
+    (("orange",), "orange"),
+    (("yogurt", "curd"), "yogurt"),
+    (("tomato",), "tomatoes"),
+    (("milk",), "milk"),
+    (("banana",), "bananas"),
+    (("egg",), "eggs"),
+    (("bread",), "bread"),
 ]
-DEFAULT_PHOTO = "photo-1542838132-92c53300491e"  # fresh vegetables
 
 
 def image_for(name):
     lowered = name.lower()
-    for keywords, photo_id in PRODUCT_PHOTOS:
+    for keywords, key in PRODUCT_PHOTOS:
         if any(word in lowered for word in keywords):
-            return photo(photo_id)
-    return photo(DEFAULT_PHOTO)
+            return f"/img/{key}.jpg"
+    return "/img/default.jpg"
+
+
+@app.route("/img/<key>.jpg")
+def product_image(key):
+    encoded = PRODUCT_IMAGES.get(key)
+    if not encoded:
+        abort(404)
+    response = Response(base64.b64decode(encoded), mimetype="image/jpeg")
+    response.headers["Cache-Control"] = "public, max-age=604800"
+    return response
 
 
 DEMO_PRODUCTS = [
@@ -321,6 +331,12 @@ def dashboard():
     ).fetchall()
     conn.close()
 
+    # Accounts created before demo products existed: load them once.
+    if not food_items and not session.get("demo_seeded"):
+        session["demo_seeded"] = True
+        seed_demo_products(session["user_id"])
+        return redirect(url_for("dashboard"))
+
     today_date = date.today()
     today = today_date.isoformat()
     warning_date = (today_date + timedelta(days=7)).isoformat()
@@ -339,7 +355,7 @@ def dashboard():
         days_left = (expiry_date - today_date).days
         ai_status = predict_status(days_left)
         donation = donation_recommendation(days_left, item[2])
-        items.append(tuple(item[:4]) + (ai_status, donation, days_left, item[4] or image_for(item[1])))
+        items.append(tuple(item[:4]) + (ai_status, donation, days_left, image_for(item[1])))
 
         if ai_status == "Near Expiry":
             near_expiry += 1
