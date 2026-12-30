@@ -23,7 +23,7 @@ h1 em{color:var(--lime)}
 .btn:hover{background:#b7e27e;transform:translateY(-1px)}
 .features{margin-top:72px;border-top:1px solid var(--line)}
 .feature{display:grid;grid-template-columns:70px 1fr 1.4fr;gap:20px;align-items:baseline;padding:24px 2px;border-bottom:1px solid var(--line)}
-.feature .num{font-family:Georgia,serif;color:var(--lime);font-size:20px}
+.feature .num{font-size:28px;line-height:1}
 .feature h3{font-size:18px;font-weight:600}
 .feature p{color:var(--muted);line-height:1.6}
 footer{padding:24px 6%;border-top:1px solid var(--line);color:#5f7265;font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -52,10 +52,10 @@ main>*:nth-child(5){animation-delay:.24s}
   <p class="lede">Manage food expiry dates, predict food status, get donation suggestions, and reduce food wastage — all from one pantry list that is yours alone.</p>
   <a href="{{ url_for('dashboard') }}" class="btn">Open dashboard — add food</a>
   <section class="features">
-    <div class="feature"><span class="num">01</span><h3>Expiry tracking</h3><p>Every item with its date and days left, sorted in one inventory.</p></div>
-    <div class="feature"><span class="num">02</span><h3>Status prediction</h3><p>Fresh, near expiry or expired — worked out for you on every visit.</p></div>
-    <div class="feature"><span class="num">03</span><h3>Notifications</h3><p>Items nearing expiry or already expired are called out at the top.</p></div>
-    <div class="feature"><span class="num">04</span><h3>Donation advice</h3><p>When an item should be donated soon, the dashboard says so.</p></div>
+    <div class="feature"><span class="num">📅</span><h3>Expiry Tracking</h3><p>Track food expiry dates easily — every item with its date and days left, sorted in one inventory.</p></div>
+    <div class="feature"><span class="num">🤖</span><h3>AI Prediction</h3><p>Predict food status using AI technology — fresh, near expiry or expired, worked out on every visit.</p></div>
+    <div class="feature"><span class="num">🔔</span><h3>Notifications</h3><p>Get notifications about food expiry — items nearing expiry or already expired are called out at the top.</p></div>
+    <div class="feature"><span class="num">❤️</span><h3>Donation</h3><p>Get suggestions to reduce food wastage — when an item should be donated soon, the dashboard says so.</p></div>
   </section>
 </main>
 <footer>
